@@ -13,7 +13,7 @@
   /* Real trailing content after the last card reaches its sticky slot.
      It must be rendered as an actual flow spacer (see ::after below).
      Padding alone does not reliably extend the sticky containment area. */
-  --stack-end-hold: clamp(220px, 28vh, 300px);
+  --stack-end-hold: clamp(96px, 12vh, 140px);
 }
 
 * { box-sizing: border-box; }
@@ -77,7 +77,7 @@ a { color: inherit; }
 }
 
 .regions {
-  padding: clamp(64px, 6vw, 92px) 0 clamp(62px, 6vw, 90px);
+  padding: clamp(64px, 6vw, 92px) 0 clamp(28px, 3vw, 40px);
 }
 
 .section-head {
@@ -330,47 +330,137 @@ a { color: inherit; }
 }
 
 @media (max-width: 900px) {
+  :root {
+    /* Mobile keeps the same Sticky Stack interaction, but uses a tighter
+       stack so the exposed card layers do not consume valuable viewport
+       height on touch devices. */
+    --stack-top: 14px;
+    --stack-step: 7px;
+    --stack-end-hold: clamp(72px, 10vh, 96px);
+  }
+
   .demo-spacer {
     min-height: 210px;
     padding: 40px 20px;
   }
-  :root { --stack-top: 24px; --stack-step: 8px; }
-  .container { width: min(var(--container), calc(100% - 32px)); }
-  .region-stack.has-multiple { padding-bottom: 0; }
-  .region-stack.has-multiple::after { display: none; }
-  .region-stack.has-multiple .region-card {
-    position: relative;
-    top: auto;
-    z-index: auto;
-    margin-bottom: 22px;
+
+  .container {
+    width: min(var(--container), calc(100% - 32px));
   }
+
+  .regions {
+    padding-bottom: 24px;
+  }
+
+  .region-stack.has-multiple {
+    padding-bottom: 0;
+  }
+
+  .region-stack.has-multiple::after {
+    display: block;
+    height: var(--stack-end-hold);
+  }
+
+  .region-stack.has-multiple .region-card {
+    position: sticky;
+    top: calc(var(--stack-top) + (var(--index) * var(--stack-step)));
+    z-index: calc(10 + var(--index));
+    margin-bottom: 18px;
+  }
+
+  .region-stack.has-multiple .region-card:last-child {
+    margin-bottom: 0;
+  }
+
   .region-card {
     grid-template-columns: 1fr;
     min-height: 0;
     border-radius: 20px;
   }
+
   .region-card__media {
     min-height: 0;
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 16 / 9;
   }
-  .region-card__body { padding: 30px; }
-  .media-3d { right: 14px; bottom: 14px; }
-  .media-3d__qr { display: none; }
+
+  .region-card__body {
+    padding: 26px 28px 28px;
+  }
+
+  .region-card__meta {
+    margin-bottom: 16px;
+  }
+
+  .region-card__desc {
+    margin-top: 14px;
+    line-height: 1.6;
+  }
+
+  .region-card__cta {
+    margin-top: 20px;
+  }
+
+  .media-3d {
+    right: 14px;
+    bottom: 14px;
+  }
+
+  /* Hover QR has no practical value on touch screens. The 3D button remains
+     directly tappable and continues to open the configured preview URL. */
+  .media-3d__qr {
+    display: none;
+  }
 }
 
 @media (max-width: 560px) {
-  .container { width: calc(100% - 24px); }
-  .regions { padding-top: 56px; }
-  .section-head { margin-bottom: 34px; }
-  .region-card__body { padding: 24px 22px 26px; }
-  .region-card h3 { font-size: 30px; }
-  .region-card__desc { font-size: 15px; }
-  .region-card__meta { margin-bottom: 18px; }
+  :root {
+    --stack-top: 10px;
+    --stack-step: 6px;
+    --stack-end-hold: clamp(56px, 8vh, 76px);
+  }
+
+  .container {
+    width: calc(100% - 24px);
+  }
+
+  .regions {
+    padding-top: 56px;
+    padding-bottom: 18px;
+  }
+
+  .section-head {
+    margin-bottom: 34px;
+  }
+
+  .region-stack.has-multiple .region-card {
+    margin-bottom: 16px;
+  }
+
+  .region-card__body {
+    padding: 22px 20px 24px;
+  }
+
+  .region-card h3 {
+    font-size: clamp(26px, 8vw, 30px);
+  }
+
+  .region-card__desc {
+    font-size: 15px;
+  }
+
+  .region-card__meta {
+    margin-bottom: 14px;
+  }
+
   .media-3d__button {
     min-height: 40px;
     padding: 6px 11px 6px 8px;
   }
-  .media-3d__button img { width: 24px; height: 24px; }
+
+  .media-3d__button img {
+    width: 24px;
+    height: 24px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
